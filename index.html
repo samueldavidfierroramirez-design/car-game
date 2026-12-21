@@ -1,68 +1,123 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-    <meta name="theme-color" content="#090d18" />
-    <title>Night Rush</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1425%22/><path d=%22M20 48V20h24v28%22 fill=%22none%22 stroke=%22%2373e3ff%22 stroke-width=%226%22/><path d=%22M28 20v28M20 34h24%22 stroke=%22%2373e3ff%22 stroke-width=%224%22/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10151b" />
+    <meta name="description" content="Night Rush: carreras 3D por las calles de la ciudad." />
+    <title>Night Rush — Carrera urbana</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2310151b%22/><path d=%22M12 43 23 19h18l11 24M19 36h26M24 43v6m16-6v6%22 fill=%22none%22 stroke=%22%23e6bd77%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>" />
     <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.min.js"
+        }
+      }
+    </script>
   </head>
   <body>
     <main class="game-shell">
       <header class="topbar">
-        <div class="brand">
-          <span class="brand-mark">NR</span>
-          <div>
-            <p class="eyebrow">Night Racing</p>
-            <h1>Night Rush</h1>
-          </div>
+        <a class="brand" href="#" aria-label="Night Rush, inicio">
+          <span class="brand-mark"><span></span></span>
+          <span class="brand-copy">
+            <span class="eyebrow">CARRERA URBANA · 3D</span>
+            <strong>Night<span>Rush</span></strong>
+          </span>
+        </a>
+        <div class="topbar-right">
+          <div class="weather"><span class="weather-dot"></span> NOCHE · CIUDAD</div>
+          <button id="pauseButton" class="icon-button" type="button" aria-label="Pausar carrera" title="Pausar (P)">Ⅱ</button>
         </div>
-        <button id="pauseButton" class="icon-button" type="button" aria-label="Pause game">II</button>
       </header>
 
-      <section class="game-stage" aria-label="Night Rush game">
-        <canvas id="gameCanvas" width="900" height="600"></canvas>
+      <section class="game-stage" aria-label="Juego de carreras 3D">
+        <canvas id="gameCanvas" aria-label="Vista de la carrera"></canvas>
 
-        <div class="hud" aria-live="polite">
-          <div class="stat">
-            <span>Score</span>
-            <strong id="score">00000</strong>
+        <div class="race-topline">
+          <div class="race-name"><span class="live-dot"></span><span id="raceStatus">CARRERA CALLEJERA</span></div>
+          <div class="lap-box"><span>RECORRIDO</span><strong><span id="distance">0.00</span><small> / 1.50 KM</small></strong></div>
+        </div>
+
+        <div class="hud">
+          <div class="speedometer">
+            <div class="speed-label">VELOCIDAD</div>
+            <div class="speed-value"><span id="speed">0</span><small>km/h</small></div>
+            <div class="speed-track"><span id="speedBar"></span></div>
           </div>
-          <div class="stat stat-center">
-            <span>Speed</span>
-            <strong><span id="speed">120</span><small> km/h</small></strong>
+          <div class="race-position">
+            <span class="position-label">POSICIÓN</span>
+            <span class="position-value"><strong id="position">1</strong><small> / 4</small></span>
           </div>
-          <div class="stat stat-right">
-            <span>Best</span>
-            <strong id="best">00000</strong>
-          </div>
+          <div class="race-progress"><span id="raceProgress"></span></div>
         </div>
 
         <div id="startOverlay" class="overlay">
-          <div class="overlay-card">
-            <p class="eyebrow">Midnight run</p>
-            <h2>Ready to race?</h2>
-            <p>Stay in the glow. Dodge traffic and collect cyan boosts.</p>
-            <button id="startButton" class="primary-button" type="button">Start race</button>
+          <div class="intro-card">
+            <div class="card-kicker"><span class="live-dot"></span> CIRCUITO NOCTURNO · 01</div>
+            <h1>La ciudad<br />es tu <em>circuito.</em></h1>
+            <p>Adelanta el tráfico, domina las curvas y cruza la meta antes que nadie.</p>
+            <div class="race-facts">
+              <div><strong>1.5<span> km</span></strong><small>RECORRIDO</small></div>
+              <i></i>
+              <div><strong>4</strong><small>PILOTOS</small></div>
+              <i></i>
+              <div><strong>∞</strong><small>ADRENALINA</small></div>
+            </div>
+            <button id="startButton" class="primary-button" type="button">
+              <span>Empezar carrera</span><span class="button-arrow">↗</span>
+            </button>
+            <div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> PARA CONDUCIR <span>·</span> <kbd>ESPACIO</kbd> TURBO</div>
           </div>
         </div>
 
-        <div id="gameOverOverlay" class="overlay hidden">
-          <div class="overlay-card">
-            <p class="eyebrow">Run complete</p>
-            <h2 id="gameOverTitle">Crashed</h2>
-            <p>Score <strong id="finalScore">0</strong></p>
-            <button id="restartButton" class="primary-button" type="button">Race again</button>
+        <div id="countdownOverlay" class="countdown-overlay hidden" aria-live="assertive">
+          <span id="countdownNumber">3</span>
+        </div>
+
+        <div id="pauseOverlay" class="overlay hidden">
+          <div class="result-card">
+            <div class="card-kicker">TOMA UN RESPIRO</div>
+            <h2>Carrera<br /><em>en pausa.</em></h2>
+            <button id="resumeButton" class="primary-button" type="button"><span>Continuar</span><span class="button-arrow">↗</span></button>
           </div>
         </div>
 
-        <div class="touch-controls" aria-label="Touch controls">
-          <button id="leftButton" type="button" aria-label="Move left">&#8592;</button>
-          <button id="rightButton" type="button" aria-label="Move right">&#8594;</button>
+        <div id="finishOverlay" class="overlay hidden">
+          <div class="result-card">
+            <div class="card-kicker" id="finishKicker">LÍNEA DE META</div>
+            <h2 id="finishTitle">¡Carrera<br /><em>ganada!</em></h2>
+            <p id="finishMessage">La ciudad ya tiene nuevo campeón.</p>
+            <div class="result-stats"><span>POSICIÓN</span><strong id="finishPosition">1.º</strong><span>VELOCIDAD MÁX.</span><strong><b id="topSpeed">0</b> km/h</strong></div>
+            <button id="restartButton" class="primary-button" type="button"><span>Volver a correr</span><span class="button-arrow">↗</span></button>
+          </div>
         </div>
+
+        <div id="crashOverlay" class="overlay hidden">
+          <div class="result-card">
+            <div class="card-kicker">FIN DE LA CARRERA</div>
+            <h2>¡Vaya<br /><em>golpe!</em></h2>
+            <p>Las carreras se ganan volviendo a la pista.</p>
+            <button id="crashRestartButton" class="primary-button" type="button"><span>Intentar de nuevo</span><span class="button-arrow">↗</span></button>
+          </div>
+        </div>
+
+        <div class="touch-controls" aria-label="Controles táctiles">
+          <button id="leftButton" type="button" aria-label="Girar a la izquierda">←</button>
+          <button id="boostButton" type="button" aria-label="Usar turbo"><span>BOOST</span>⚡</button>
+          <button id="rightButton" type="button" aria-label="Girar a la derecha">→</button>
+        </div>
+        <div id="gameError" class="game-error hidden" role="alert"></div>
+        <div class="canvas-vignette" aria-hidden="true"></div>
       </section>
+
+      <footer class="footer">
+        <span><i class="footer-dot"></i> NIGHT RUSH <span class="footer-muted">/ CALLES ABIERTAS</span></span>
+        <span class="desktop-controls"><kbd>W</kbd> ACELERAR <kbd>S</kbd> FRENAR <kbd>A</kbd><kbd>D</kbd> GIRAR <kbd>ESPACIO</kbd> TURBO <kbd>ESC</kbd> PAUSA</span>
+        <span id="bestTime">RÉCORD <b>—</b></span>
+      </footer>
     </main>
-    <script src="game.js"></script>
+    <script type="module" src="game.js"></script>
   </body>
 </html>
