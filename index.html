@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="theme-color" content="#090d18" />
+    <title>Night Rush</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1425%22/><path d=%22M20 48V20h24v28%22 fill=%22none%22 stroke=%22%2373e3ff%22 stroke-width=%226%22/><path d=%22M28 20v28M20 34h24%22 stroke=%22%2373e3ff%22 stroke-width=%224%22/></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">NR</span>
+          <div>
+            <p class="eyebrow">Night Racing</p>
+            <h1>Night Rush</h1>
+          </div>
+        </div>
+        <button id="pauseButton" class="icon-button" type="button" aria-label="Pause game">II</button>
+      </header>
+
+      <section class="game-stage" aria-label="Night Rush game">
+        <canvas id="gameCanvas" width="900" height="600"></canvas>
+
+        <div class="hud" aria-live="polite">
+          <div class="stat">
+            <span>Score</span>
+            <strong id="score">00000</strong>
+          </div>
+          <div class="stat stat-center">
+            <span>Speed</span>
+            <strong><span id="speed">120</span><small> km/h</small></strong>
+          </div>
+          <div class="stat stat-right">
+            <span>Best</span>
+            <strong id="best">00000</strong>
+          </div>
+        </div>
+
+        <div id="startOverlay" class="overlay">
+          <div class="overlay-card">
+            <p class="eyebrow">Midnight run</p>
+            <h2>Ready to race?</h2>
+            <p>Stay in the glow. Dodge traffic and collect cyan boosts.</p>
+            <button id="startButton" class="primary-button" type="button">Start race</button>
+          </div>
+        </div>
+
+        <div id="gameOverOverlay" class="overlay hidden">
+          <div class="overlay-card">
+            <p class="eyebrow">Run complete</p>
+            <h2 id="gameOverTitle">Crashed</h2>
+            <p>Score <strong id="finalScore">0</strong></p>
+            <button id="restartButton" class="primary-button" type="button">Race again</button>
+          </div>
+        </div>
+
+        <div class="touch-controls" aria-label="Touch controls">
+          <button id="leftButton" type="button" aria-label="Move left">&#8592;</button>
+          <button id="rightButton" type="button" aria-label="Move right">&#8594;</button>
+        </div>
+      </section>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
